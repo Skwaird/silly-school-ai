@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Real AI Chat</title>
+  <style>
+    body {
+      background:#0f172a;
+      color:white;
+      font-family:sans-serif;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      height:100vh;
+    }
+
+    .box {
+      width:420px;
+      background:#1e293b;
+      padding:15px;
+      border-radius:12px;
+    }
+
+    textarea {
+      width:100%;
+      height:70px;
+      border-radius:8px;
+      border:none;
+      padding:10px;
+      margin-bottom:10px;
+    }
+
+    button {
+      width:100%;
+      padding:10px;
+      border:none;
+      border-radius:8px;
+      background:#22c55e;
+      color:white;
+      font-weight:bold;
+      cursor:pointer;
+    }
+
+    #chat {
+      margin-top:15px;
+      background:#020617;
+      padding:10px;
+      border-radius:8px;
+      height:150px;
+      overflow:auto;
+      white-space:pre-wrap;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="box">
+  <h2>🧠 Real AI Chat</h2>
+
+  <textarea id="input" placeholder="Ask anything..."></textarea>
+  <button onclick="send()">Send</button>
+
+  <div id="chat">Ready.</div>
+</div>
+
+<script>
+const API_KEY = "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";
+
+async function send() {
+  const input = document.getElementById("input").value;
+  const chat = document.getElementById("chat");
+
+  if (!input) return;
+
+  chat.innerText += "\n\nYou: " + input;
+  chat.innerText += "\nAI: Thinking...";
+
+  try {
+    const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "Authorization": "Bearer " + API_KEY,
+        "Content-Type": "application/json",
+        "HTTP-Referer": "https://your-site.com",
+        "X-Title": "AI Chat"
+      },
+      body: JSON.stringify({
+        model: "openrouter/free",
+        messages: [
+          { role: "user", content: input }
+        ]
+      })
+    });
+
+    const data = await res.json();
+
+    const reply = data.choices?.[0]?.message?.content || "No response.";
+
+    chat.innerText = chat.innerText.replace("Thinking...", reply);
+
+  } catch (err) {
+    chat.innerText += "\nERROR: " + err;
+  }
+}
+</script>
+
+</body>
+  </html>
